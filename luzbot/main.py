@@ -9,7 +9,7 @@ import sys
 
 from . import config, message, telegram
 from .prices import PriceError, fetch_prices
-from .selector import candidate_windows, day_average, worst_window
+from .selector import candidate_windows, day_average, preferir_llano, worst_window
 
 
 def reference_start_hour() -> int:
@@ -19,6 +19,14 @@ def reference_start_hour() -> int:
     reproduzca exactamente la franja que se anuncio en el resumen de la manana.
     """
     return max(config.HORA_MIN, config.HORA_RESUMEN + 1)
+
+
+def _ventanas(prices: dict[int, float], day: dt.date):
+    """Franjas del dia en orden de preferencia. Resumen y aviso usan la misma."""
+    ventanas = candidate_windows(
+        prices, config.DURACION_H, config.HORA_MIN, config.HORA_MAX, reference_start_hour()
+    )
+    return preferir_llano(ventanas, day, config.MARGEN_LLANO)
 
 
 def _parse_now(value: str | None) -> dt.datetime:
@@ -61,9 +69,7 @@ def run_summary(
             print(f"[summary] REE ha fallado ({exc}); reintento en el siguiente sondeo.")
         return 1
 
-    ventanas = candidate_windows(
-        prices, config.DURACION_H, config.HORA_MIN, config.HORA_MAX, reference_start_hour()
-    )
+    ventanas = _ventanas(prices, now.date())
     texto = message.render_summary(
         now.date(),
         ventanas,
@@ -99,9 +105,7 @@ def run_reminder(
             print(f"[reminder] REE ha fallado ({exc}); reintento en el siguiente sondeo.")
         return 1
 
-    ventanas = candidate_windows(
-        prices, config.DURACION_H, config.HORA_MIN, config.HORA_MAX, reference_start_hour()
-    )
+    ventanas = _ventanas(prices, now.date())
     if not ventanas:
         print("[reminder] hoy no hay franja valida. Salgo.")
         return 0

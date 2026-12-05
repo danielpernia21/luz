@@ -14,6 +14,10 @@ DURACION_H = int(os.environ.get("DURACION_H", "3"))
 HORA_MIN = int(os.environ.get("HORA_MIN", "9"))
 HORA_MAX = int(os.environ.get("HORA_MAX", "22"))
 
+# Entre semana se prefiere una franja sin horas punta (2.0TD) si no cuesta mas de
+# este porcentaje sobre la mas barata. 0 desactiva la preferencia.
+MARGEN_LLANO = float(os.environ.get("MARGEN_LLANO", "0.10"))
+
 # Consumo estimado por ciclo, para calcular el ahorro en euros.
 LAVADORA_KWH = float(os.environ.get("LAVADORA_KWH", "1.0"))
 LAVAVAJILLAS_KWH = float(os.environ.get("LAVAVAJILLAS_KWH", "1.2"))
