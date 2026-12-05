@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import datetime as dt
 from dataclasses import dataclass
 
 
@@ -40,6 +41,37 @@ def candidate_windows(
 
     # Empates: gana la franja mas temprana.
     return sorted(ventanas, key=lambda w: (round(w.avg, 6), w.start))
+
+
+# Tarifa 2.0TD, de lunes a viernes: horas punta (P1). El resto del horario operativo
+# (09-10 y 14-18) es llano; fines de semana todo es valle.
+HORAS_PUNTA = frozenset({10, 11, 12, 13, 18, 19, 20, 21})
+
+
+def es_laborable(day: dt.date) -> bool:
+    """Lunes a viernes. Los festivos nacionales no se descuentan."""
+    return day.weekday() < 5
+
+
+def toca_punta(ventana: Window) -> bool:
+    return any(h in HORAS_PUNTA for h in range(ventana.start, ventana.end))
+
+
+def preferir_llano(ventanas: list[Window], day: dt.date, margen: float) -> list[Window]:
+    """Entre semana, adelanta la franja sin horas punta mas barata.
+
+    Solo se cambia si no cuesta mas de `margen` (0.10 = 10 %) que la mejor franja,
+    para que coincida con los periodos de la factura sin pagar de mas.
+    """
+    if not ventanas or margen <= 0 or not es_laborable(day):
+        return ventanas
+    mejor = ventanas[0]
+    if not toca_punta(mejor) or mejor.avg <= 0:
+        return ventanas
+    llano = next((w for w in ventanas if not toca_punta(w)), None)
+    if llano is None or llano.avg > mejor.avg * (1 + margen):
+        return ventanas
+    return [llano] + [w for w in ventanas if w is not llano]
 
 
 def best_window(

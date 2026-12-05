@@ -10,6 +10,10 @@ lavavajillas** según el precio horario de la luz, y te vuelve a avisar 10 minut
    dos alternativas, la franja a evitar y el ahorro estimado.
 2. **10 minutos antes** de esa franja — te manda un recordatorio corto para que la pongas.
 
+De lunes a viernes, si la franja más barata toca horas punta (10–14 o 18–22) y hay una
+franja entera en llano que cuesta como mucho un 10 % más, recomienda la de llano y deja la
+más barata como alternativa. Así coincide con los periodos de la factura.
+
 La franja debe **empezar y terminar entre las 09:00 y las 22:00**, así que el ciclo nunca
 arranca más tarde de las 19:00.
 
@@ -60,6 +64,7 @@ Ajustes opcionales por variable de entorno (`luzbot/config.py`):
 |---|---|---|
 | `DURACION_H` | `3` | Horas seguidas que dura el ciclo |
 | `HORA_MIN` / `HORA_MAX` | `9` / `22` | Horario en el que puede caber el ciclo |
+| `MARGEN_LLANO` | `0.10` | Entre semana prefiere una franja sin horas punta (2.0TD) si no cuesta más de este % sobre la más barata. `0` lo desactiva |
 | `LAVADORA_KWH` / `LAVAVAJILLAS_KWH` | `1.0` / `1.2` | Consumo por ciclo, para calcular el ahorro |
 | `HORA_RESUMEN` | `9` | Hora del mensaje de la mañana |
 | `RESUMEN_LIMITE_H` | `11` | Hasta qué hora se sigue intentando el resumen |
